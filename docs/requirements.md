@@ -176,8 +176,13 @@ planned. TMDB data is refreshed at least every 6 months.
     `docs/book-api-test.md`. Using one API keeps it simple; Open Library had larger
     covers for about half the English books and is a possible later addition.)
     Book examples are in `docs/output-examples.json` (see below).
-  - Order: test a book cover source → book fetch + build (`output/book.json`) →
-    Library page with all three categories → marking tool (decided 2026-11-22/26).
+  - Order (decided 2026-11-30; replaces "Library page first, tool after" from
+    2026-11-22/26): test a book cover source (done) → **marking tool first** (database,
+    Douban import with TMDB/Google matches, review and edit screens) → build the output
+    files from the database → Library page with all three categories. Reason: the book
+    test showed no API has good data and covers for my Chinese books and manga, so I
+    fix book data (and unmatched films/TV) in the tool before anything is published.
+    The separate book fetch + build step becomes part of the import.
   - Every finished (watched) item listed under its category.
   - Film or TV for each item comes from its TMDB match; I fix wrong matches by hand.
   - Film/TV items that TMDB can't match safely go on a manual list for me to check,
@@ -238,7 +243,8 @@ planned. TMDB data is refreshed at least every 6 months.
   still in the raw export).
 - **Later:**
   - A tool to record new books, films and TV myself, in this same repo, that updates the website.
-    Built after the v1 Library page is live on the site (decided 2026-11-22).
+    Built **before** the v1 Library page (decided 2026-11-30; replaces "after the v1
+    Library page", 2026-11-22), see Order under In v1.
     - Its master record lives in a **hosted database online**, not on my laptop
       (decided 2026-11-26; replaces "SQLite first, hosted later" from 2026-11-22). Reasons:
       I can record items from anywhere, including my phone, and the data can be used by
@@ -253,8 +259,7 @@ planned. TMDB data is refreshed at least every 6 months.
       and keys in `.env`, and uploaded cover files kept behind one small function so
       they can move to online storage later.
       Still open: whether the site reads the database live or through my own API, or
-      keeps reading exported JSON at first; where uploaded cover files live online;
-      whether the tool comes before or after the v1 Library page.
+      keeps reading exported JSON at first; where uploaded cover files live online.
     - First version planned (2026-11-26): it imports all Douban records (films, TV,
       books) with their API matches; I can see each item's Douban data next to its API
       data (poster/cover), change a wrong match, edit fields, or hide an item. Later:
