@@ -1,4 +1,5 @@
-"""Reading the raw Douban export: finished films/TV, and what to search TMDB with.
+"""Reading the raw Douban exports: finished films/TV and what to search TMDB with,
+and finished books with their dates and page counts cleaned up.
 
 Rules: docs/requirements.md, "TMDB matching".
 """
@@ -10,6 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent  # scripts/ → library-app/
 RAW_MOVIES = ROOT / "raw" / "movies.json"
+RAW_BOOKS = ROOT / "raw" / "books.json"
 
 # `info` starts with a full or partial date: "1986(中国大陆) / ...",
 # "2004-09(柏林电影节) / ...", "2026-09-16(英国) / ...". Only the year is needed.
@@ -114,3 +116,46 @@ def build_search(movie):
         "season": season,
         "fallback_query": None,
     }
+
+
+def load_finished_books():
+    """Finished books from raw/books.json (a plain list, unlike movies.json)."""
+    with open(RAW_BOOKS, encoding="utf-8") as f:
+        books = json.load(f)
+    return [book for book in books if book["status"] == "collect"]
+
+
+# Douban's `pubDate` comes in many shapes: "2018-10", "2018-1", "1999/12/10",
+# "2003年5月", "2000/04", "1998". Year, then an optional month, then an optional day.
+PUB_DATE = re.compile(r"(\d{4})(?:[-/年.](\d{1,2})月?(?:[-/.](\d{1,2})日?)?)?")
+PUB_DATE_DIGITS = re.compile(r"(\d{4})(\d{2})(\d{2})?")  # "20101015", "201005"
+PUB_DATE_ROC = re.compile(r"民(?:国|國)?(\d{1,3})")  # "民88": Taiwan's calendar, 1911 + 88
+
+
+def normalize_pub_date(text):
+    """`pubDate` as YYYY, YYYY-MM or YYYY-MM-DD; None if empty or not understood.
+    A month or day that can't be real (e.g. 13) is dropped, keeping the year."""
+    text = text.strip()
+    if not text:
+        return None
+
+    match = PUB_DATE.fullmatch(text) or PUB_DATE_DIGITS.fullmatch(text)
+    if match:
+        year, month, day = match.groups()
+    else:
+        match = PUB_DATE_ROC.fullmatch(text)
+        if not match:
+            return None
+        year, month, day = str(1911 + int(match.group(1))), None, None
+
+    if month is None or not 1 <= int(month) <= 12:
+        return year
+    if day is None or not 1 <= int(day) <= 31:
+        return f"{year}-{int(month):02d}"
+    return f"{year}-{int(month):02d}-{int(day):02d}"
+
+
+def parse_pages(text):
+    """`pages` is text: "350", "350页", "350 頁" or "". → 350, or None."""
+    match = re.match(r"\s*(\d+)", text)
+    return int(match.group(1)) if match else None

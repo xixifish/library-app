@@ -25,8 +25,13 @@ items ──┬── tmdb_details     (film and TV, 0 or 1 row per item)
         ├── book_people      (book authors, translators, illustrators, many rows)
         ├── status_history   (every category, many rows)
         └── douban_records   (imported items only, 1 row)
-settings                     (one row per setting, not linked to items)
 ```
+
+No `settings` table and no `comment_public` column yet (decided 2026-12-03): the
+website shows no ratings or comments, so there is nothing to switch. Ratings and
+comments are still kept and edited in the tool. When they go public later, a
+`settings` table comes back for the one ratings switch, and `items.comment_public`
+(default 0) for the per-item comment choice.
 
 ## Tables
 
@@ -41,7 +46,6 @@ One row per film, TV season or book. Holds what every category has.
 | `title` | TEXT | no | film/TV: TMDB original title (Douban title if unmatched); book: Douban, then edited by me | yes | Kept here so lists and search read one table. For film/TV the TMDB refresh overwrites it. |
 | `rating` | INTEGER | yes | Douban `stars`, then me | no (later: one setting for all) | 1–5 or empty. |
 | `comment` | TEXT | yes | Douban, then me | no (later: per item) | |
-| `comment_public` | INTEGER | no, default 0 | me | — | 1 lets this comment go on the site later. |
 | `hidden` | INTEGER | no, default 0 | me (import: `"hidden": true` in `data/fixes.json`) | — | 1 keeps the item off the site. |
 | `douban_id` | TEXT | yes, unique | import | no | "Imported from" note; empty for items made in the tool. |
 | `created_at` | TEXT | no | the tool | no | When the row was made (import date for Douban items). |
@@ -75,9 +79,6 @@ list). "Change match" replaces the row. None of these columns are edited by hand
 | `item_id` | TEXT | no, primary key | | — | Points to `items.id`; one row per item. |
 | `tmdb_id` | INTEGER | no | TMDB match or my fix | yes | The film's or show's TMDB id. |
 | `season_number` | INTEGER | yes | TMDB | yes | TV season; empty for films and for a whole show. |
-| `original_language` | TEXT | no | TMDB | no | Used to request posters in the original language. |
-| `title_en` | TEXT | yes | TMDB translations | no (later: language switch) | |
-| `title_zh` | TEXT | yes | TMDB translations | no (later) | |
 | `release_date` | TEXT | yes | TMDB film `release_date` / show `first_air_date` | via `year` | |
 | `poster_path` | TEXT | yes | TMDB | via the output's `poster_path` | Film or show poster. |
 | `season_air_date` | TEXT | yes | TMDB season | via `year` | |
@@ -134,32 +135,21 @@ next to the match. Never edited.
 
 JSON text is fine here because the tool only displays it and never searches inside it.
 
-### `settings`
-
-| Column | Type | Empty? | Notes |
-|---|---|---|---|
-| `key` | TEXT | no, primary key | e.g. `ratings_public` |
-| `value` | TEXT | no | e.g. `0` |
-
-The answer to "where does the one ratings setting live?"
-
 ## Example rows
 
 **黑炮事件** (film):
 
-- `items`: `1434269`, `film`, `黑炮事件`, rating/comment (private), `comment_public` 0,
+- `items`: `1434269`, `film`, `黑炮事件`, rating/comment (private),
   `hidden` 0, `douban_id` `1434269`
 - `status_history`: `1434269`, `done`, `2021-12-05`
-- `tmdb_details`: `tmdb_id` 176643, `season_number` empty, `original_language` `zh`,
-  `title_en` `The Black Cannon Incident`, `title_zh` `黑炮事件`, `release_date`
-  `1985-01-02`, `poster_path` `/8ojeygi8QoAoy5Yz2TVFI98Ine8.jpg`, season columns empty
+- `tmdb_details`: `tmdb_id` 176643, `season_number` empty, `release_date` `1985-01-02`,
+  `poster_path` `/Ac6eCB69s6aL056ZgdKSIgHEzc2.jpg`, season columns empty
 
 **Slow Horses S6** (TV season):
 
 - `items`: `36689816`, `tv`, `Slow Horses`, …, `douban_id` `36689816`
 - `status_history`: `36689816`, `done`, `2026-10-21`
-- `tmdb_details`: `tmdb_id` 95480, `season_number` 6, `original_language` `en`,
-  `title_en` `Slow Horses`, `title_zh` empty, `release_date` `2022-04-01`,
+- `tmdb_details`: `tmdb_id` 95480, `season_number` 6, `release_date` `2022-04-01`,
   `poster_path` `/AdYr4DjOgXvDUMwu6vEhZy1Rnxk.jpg`, `season_air_date` `2026-09-16`,
   `season_poster_path` `/w2jauz2PeSjFQifDObI3qDen4f7.jpg`
 
@@ -206,7 +196,6 @@ These are the choices made in this draft. Agree or change each:
 4. Authors, translators and illustrators share one `book_people` table with a `role`.
 5. The current status is worked out from `status_history`, not stored in `items`.
 6. Douban's original records are kept in `douban_records` for the review screen.
-7. A `settings` table holds the ratings setting.
 
 Still open: the id format for items made in the tool; the poster-language question for
 the TMDB refresh (`docs/requirements.md`, Open questions).

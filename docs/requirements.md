@@ -103,7 +103,8 @@ Decided 2026-11-20, after testing 7 titles by hand with curl, then 21 titles wit
 
   A missing `originalTitle` alone is not a reason: ~243 of the 253 finished items
   without one are Chinese-language, and their `title` is the original title.
-- **Shown in the original language** (decided 2026-11-20):
+- **Title in the original language, poster in English** (decided 2026-11-20; poster
+  changed 2026-12-03):
   - Title: TMDB's `original_title` (film) or `original_name` (TV) for matched items.
     Changed 2026-11-20 from Douban's titles: TMDB's are cleaner, and the future
     marking tool will use TMDB, not Douban. Items without a TMDB match fall back to
@@ -111,14 +112,24 @@ Decided 2026-11-20, after testing 7 titles by hand with curl, then 21 titles wit
     show's name and the season number (format still open). TMDB titles count as
     stored TMDB data, so the 6-month rule applies to them.
   - Poster: after matching, request the details (`/movie/{id}` or `/tv/{id}`) with
-    `language=<original_language>` from the match, and use that `poster_path`.
-    Checked on 直到T恤干透 (322570): `ja` and `zh-CN` give different posters.
-- **Titles in other languages** (decided 2026-11-21): the records also keep TMDB's
-  English (`title_en`, en-US) and Simplified Chinese (`title_zh`, zh-CN) titles, from
-  `append_to_response=translations` on the details request (no extra request). Not
-  shown in v1; kept for a possible language switch on the site later. TMDB often has
-  no zh-CN title for foreign items (*Slow Horses* has only zh-TW / zh-HK), so for
-  items from Douban the Chinese title can come from Douban's `title` instead.
+    `language=en-US` and use that `poster_path`; a season's poster comes from the same
+    request. Changed 2026-12-03 from the original language, so one rule covers
+    imported items, items added in the marking tool and the 6-month refresh, and no
+    poster language needs storing. No language switch is planned. When an item has
+    no English poster, TMDB returns the original-language one: in a sample of 60
+    non-English items (2026-12-03), 50 got an English poster and the other 10 the same
+    poster as the original-language request. (Asking for the original language was
+    already uneven: TMDB's `cn` for Cantonese isn't a request language, and 2 of the
+    3 Cantonese items in the sample got an English poster that way.)
+    Not re-fetched for the import (decided 2026-12-04): imported items keep the
+    original-language posters from the 2026-11-21 fetch until the first 6-month
+    refresh (due by 2027-05-21), which requests English and switches them over.
+    `scripts/fetch_tmdb.py` still asks for the original language, but it isn't
+    used after the import.
+- **No titles in other languages** (decided 2026-12-03): only the original title is
+  kept. This replaces the 2026-11-21 decision to keep TMDB's English and Chinese
+  titles (`title_en`, `title_zh`) for a language switch on the site, because no
+  language switch is planned.
 - **Not needed:** full-width characters (`Ｔ`) match the same as normal ones; running
   time from `info` isn't used unless ties between a film and a show turn up.
 
@@ -236,8 +247,8 @@ planned. TMDB data is refreshed at least every 6 months.
     upload later) and `pub_date` in one format (`YYYY`, `YYYY-MM` or `YYYY-MM-DD`,
     converted from Douban's mixed formats on import). The book output has `id`,
     `status`, `title`, `authors`, `year` (from `pub_date`), `marked_at` and `cover_url`
-    (a full URL, unlike films' `poster_path`). Still open: falling back to Douban's
-    title when TMDB has no Chinese title; the id format for items created in the tool.
+    (a full URL, unlike films' `poster_path`). Still open: the id format for items
+    created in the tool.
 - **Out:** want-to-read/watch items, in-progress items, tags (only on 471 of 1,762
   watched films/TV and 147 of 472 read books; not useful for the site, left out of the output but
   still in the raw export).
@@ -289,9 +300,9 @@ planned. TMDB data is refreshed at least every 6 months.
       in, e.g. for Chinese books and manga that no API has. The Google id is an
       optional note. Other APIs (e.g. Open Library) are a later task (2026-11-26). Films/TV stay linked
       to TMDB.
-    - New items keep the poster in the language I searched in, not the original
-      language (decided 2026-11-22). Imported items keep their original-language
-      posters, so the library will mix both.
+    - New items get the English poster, like imported items (decided 2026-12-03;
+      replaces the 2026-11-22 rule that new items keep the poster in the search
+      language).
 
 ## Open questions
 
@@ -300,7 +311,8 @@ planned. TMDB data is refreshed at least every 6 months.
   is in TMDB matching. Still to watch when the script runs on everything: how long
   the manual list gets, and whether a wrong match slips through with the right year.
 - [x] Posters in Chinese or in the original language? Original language, titles too
-  (see TMDB matching).
+  (see TMDB matching). Posters changed to English on 2026-12-03; titles stay in the
+  original language.
 - [x] Show Douban's Chinese title as a smaller second line under the original title?
   No: only the original title is shown (decided 2026-11-20).
 - [x] For a TV season: show the season's poster or the show's poster? The season's
@@ -308,10 +320,11 @@ planned. TMDB data is refreshed at least every 6 months.
 - [x] Title format for a TV season: `Slow Horses S6` (decided 2026-11-21): TMDB's title
   plus TMDB's season number (`selected.season`), the same numbering as the poster,
   the link and future items added from TMDB.
-- [ ] The 6-month refresh requests details with `language=<original_language>`, which
+- [x] The 6-month refresh requests details with `language=<original_language>`, which
   would replace a marking-tool poster in the search language. Save the poster's
-  language per item so the refresh uses it, or accept the switch? (Only matters once
-  the marking tool exists.)
+  language per item so the refresh uses it, or accept the switch? Neither: every
+  poster is requested in English, so the refresh keeps the same poster (decided
+  2026-12-03).
 - [ ] Confirm in TMDB's image docs that linking to their image server is the intended use.
 - [ ] Does saving TMDB ids or poster addresses count as keeping data? If yes, how and
   how often to refresh (at least every 6 months).
