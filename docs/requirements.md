@@ -194,6 +194,11 @@ planned. TMDB data is refreshed at least every 6 months.
     test showed no API has good data and covers for my Chinese books and manga, so I
     fix book data (and unmatched films/TV) in the tool before anything is published.
     The separate book fetch + build step becomes part of the import.
+    First version of the tool = **editing only** (decided 2026-12-09): a list to find
+    items (by category, with paging and filters such as "no cover"), an item page, and
+    the edits the Library page needs (book fields and covers, hide). When the imported
+    items are good to go, export and publish the Library page; the tool's other
+    features (rating, comment, status actions, adding new items) come after that.
   - Every finished (watched) item listed under its category.
   - Film or TV for each item comes from its TMDB match; I fix wrong matches by hand.
   - Film/TV items that TMDB can't match safely go on a manual list for me to check,
