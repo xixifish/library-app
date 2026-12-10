@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { getFilms, getTv } from "@/lib/items";
+import { getFilms, getTv, getBooks } from "@/lib/items";
 import { notFound } from "next/navigation";
 
 async function ItemList({ params }: { params: Promise<{ category: string }> }) {
@@ -10,6 +10,8 @@ async function ItemList({ params }: { params: Promise<{ category: string }> }) {
     items = await getFilms(1);
   } else if (category === "tv") {
     items = await getTv(1);
+  } else if (category === "book") {
+    items = await getBooks(1);
   } else {
     notFound();
   }
@@ -32,7 +34,7 @@ async function ItemList({ params }: { params: Promise<{ category: string }> }) {
 export default function ListPage(props: PageProps<"/[category]">) {
   return (
     <main>
-      <h1>Films</h1>
+      <h1>Item List</h1>
       <Suspense fallback={<p>Loading...</p>}>
         <ItemList params={props.params} />
       </Suspense>
