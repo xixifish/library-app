@@ -25,7 +25,7 @@ from my Douban history. It feeds the Library page on my personal website.
       database (`scripts/import_db.py`)
 - [ ] Marking tool, first version: editing only, running on my laptop (`tool/`)
   - [x] Connect to the database
-  - [ ] List screen for book, film and TV, with paging and filters
+  - [ ] List screen for book, film and TV, with paging
   - [ ] Item screen
   - [ ] Edit book fields and covers, hide items
 - [ ] Export the data and show all three on the website
