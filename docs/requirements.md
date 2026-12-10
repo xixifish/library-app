@@ -255,6 +255,15 @@ planned. TMDB data is refreshed at least every 6 months.
     `status`, `title`, `authors`, `year` (from `pub_date`), `marked_at` and `cover_url`
     (a full URL, unlike films' `poster_path`). Still open: the id format for items
     created in the tool.
+  - First version of the site card (decided 2026-12-10): cover, title and marked date
+    only. Authors and year are dropped from the card for now; the data stays in the
+    database.
+  - Tool item page (decided 2026-12-10): shows all of an item's data, with links to
+    its Douban page and its Google Books page (books) or TMDB page (film/TV). Book
+    fields and `hidden` are editable, added a few at a time (title, cover and hidden
+    first). TMDB fields stay read-only (rule from 2026-11-26), so no "edited by me"
+    flag is needed. The site picks which fields to show. Details of the 6-month TMDB
+    refresh are left for later.
 - **Out:** want-to-read/watch items, in-progress items, tags (only on 471 of 1,762
   watched films/TV and 147 of 472 read books; not useful for the site, left out of the output but
   still in the raw export).
