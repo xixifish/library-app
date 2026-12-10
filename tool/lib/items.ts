@@ -66,7 +66,7 @@ export type Category = keyof typeof CATEGORIES;
 export async function getItems(
   category: Category,
   page: number,
-): Promise<ListItem[]> {
+): Promise<{ items: ListItem[]; hasNext: boolean }> {
   const c = CATEGORIES[category];
   const offset = (page - 1) * PAGE_SIZE;
 
@@ -85,10 +85,13 @@ export async function getItems(
       ORDER BY s.at DESC, i.id
       LIMIT ? OFFSET ?
     `,
-    args: [category, PAGE_SIZE, offset],
+    args: [category, PAGE_SIZE + 1, offset],
   });
-
-  return result.rows.map(c.toItem);
+  const rows = result.rows.map(c.toItem);
+  return {
+    items: rows.slice(0, PAGE_SIZE),
+    hasNext: rows.length > PAGE_SIZE,
+  };
 }
 
 export function isCategory(value: string): value is Category {
