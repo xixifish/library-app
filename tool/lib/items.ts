@@ -10,6 +10,29 @@ export type ListItem = {
   image: string | null;
 };
 
+export type Book = {
+  id: string;
+  category: "book";
+  title: string;
+  subtitle: string | null;
+  rating: number | null;
+  comment: string | null;
+  hidden: boolean;
+  doubanId: string | null;
+  createdAt: string;
+  updatedAt: string;
+  originalTitle: string | null;
+  publisher: string | null;
+  pubDate: string | null;
+  pages: number | null;
+  isbn: string | null;
+  series: string | null;
+  coverUrl: string | null;
+  coverSource: string | null;
+  googleBooksId: string | null;
+  people: { role: "author" | "translator" | "illustrator"; name: string }[];
+};
+
 const PAGE_SIZE = 20;
 const TMDB_IMAGE = "https://image.tmdb.org/t/p/w185";
 
@@ -91,6 +114,59 @@ export async function getItems(
   return {
     items: rows.slice(0, PAGE_SIZE),
     hasNext: rows.length > PAGE_SIZE,
+  };
+}
+
+export async function getBook(id: string): Promise<Book | null> {
+  const book = await db.execute({
+    sql: `
+      SELECT i.id, i.title, i.rating, i.comment, i.hidden, i.douban_id,
+             i.created_at, i.updated_at, b.subtitle, b.original_title, b.publisher, 
+             b.pub_date, b.pages, b.isbn, b.series, b.cover_url, b.cover_source, b.google_books_id
+      FROM items i
+      LEFT JOIN book_details b ON i.id=b.item_id
+      WHERE i.id = ? AND i.category = 'book'
+    `,
+    args: [id],
+  });
+
+  const row = book.rows[0];
+  if (!row) return null;
+
+  const bookPeople = await db.execute({
+    sql: `
+      SELECT role, name
+      FROM book_people
+      WHERE item_id = ?
+      ORDER BY role, position;
+    `,
+    args: [id],
+  });
+
+  return {
+    id: String(row.id),
+    category: "book",
+    title: String(row.title),
+    subtitle: row.subtitle ? String(row.subtitle) : null,
+    rating: row.rating ? Number(row.rating) : null,
+    comment: row.comment ? String(row.comment) : null,
+    hidden: Number(row.hidden) === 1,
+    doubanId: row.douban_id ? String(row.douban_id) : null,
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at),
+    originalTitle: row.original_title ? String(row.original_title) : null,
+    publisher: row.publisher ? String(row.publisher) : null,
+    pubDate: row.pub_date ? String(row.pub_date) : null,
+    pages: row.pages ? Number(row.pages) : null,
+    isbn: row.isbn ? String(row.isbn) : null,
+    series: row.series ? String(row.series) : null,
+    coverUrl: row.cover_url ? String(row.cover_url) : null,
+    coverSource: row.cover_source ? String(row.cover_source) : null,
+    googleBooksId: row.google_books_id ? String(row.google_books_id) : null,
+    people: bookPeople.rows.map((p) => ({
+      role: p.role as Book["people"][number]["role"],
+      name: String(p.name),
+    })),
   };
 }
 
