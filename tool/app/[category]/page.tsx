@@ -48,31 +48,33 @@ async function ItemList({
       {/* Cover grid: 2 columns on a phone, up to 6 on a wide screen */}
       <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4 lg:grid-cols-6">
         {items.map((item) => (
-          <li key={item.id}>
-            {item.image ? (
-              <img
-                src={item.image}
-                alt={item.title}
-                className="aspect-[2/3] w-full rounded object-cover"
-              />
-            ) : (
-              // Same shape as a cover, so every row lines up
-              <div className="flex aspect-[2/3] w-full items-center justify-center rounded bg-gray-200 text-sm text-gray-500 dark:bg-gray-800">
-                No cover
-              </div>
-            )}
-            <p className="mt-2 line-clamp-2 font-medium leading-snug">
-              {item.title}
-            </p>
-            {(item.subtitle || item.year) && (
-              <p className="line-clamp-1 text-sm text-gray-500">
-                {[item.subtitle, item.year].filter(Boolean).join(" · ")}
+          <Link key={item.id} href={`/${category}/${item.id}`}>
+            <li key={item.id}>
+              {item.image ? (
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  className="aspect-[2/3] w-full rounded object-cover"
+                />
+              ) : (
+                // Same shape as a cover, so every row lines up
+                <div className="flex aspect-[2/3] w-full items-center justify-center rounded bg-gray-200 text-sm text-gray-500 dark:bg-gray-800">
+                  No cover
+                </div>
+              )}
+              <p className="mt-2 line-clamp-2 font-medium leading-snug">
+                {item.title}
               </p>
-            )}
-            <p className="whitespace-nowrap text-sm text-gray-500">
-              Marked {item.markedAt}
-            </p>
-          </li>
+              {(item.subtitle || item.year) && (
+                <p className="line-clamp-1 text-sm text-gray-500">
+                  {[item.subtitle, item.year].filter(Boolean).join(" · ")}
+                </p>
+              )}
+              <p className="whitespace-nowrap text-sm text-gray-500">
+                Marked {item.markedAt}
+              </p>
+            </li>
+          </Link>
         ))}
       </ul>
 
