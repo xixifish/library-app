@@ -1,20 +1,12 @@
 import { Suspense } from "react";
-import { getFilms, getTv, getBooks } from "@/lib/items";
+import { getItems, isCategory } from "@/lib/items";
 import { notFound } from "next/navigation";
 
 async function ItemList({ params }: { params: Promise<{ category: string }> }) {
   const { category } = await params;
+  if (!isCategory(category)) notFound();
 
-  let items;
-  if (category === "film") {
-    items = await getFilms(1);
-  } else if (category === "tv") {
-    items = await getTv(1);
-  } else if (category === "book") {
-    items = await getBooks(1);
-  } else {
-    notFound();
-  }
+  const items = await getItems(category, 1);
 
   return (
     <ul>
