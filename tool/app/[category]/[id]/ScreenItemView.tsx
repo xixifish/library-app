@@ -1,5 +1,5 @@
 import { TMDB_IMAGE, type ScreenItem } from "@/lib/items";
-import { setHidden } from "@/lib/actions";
+import { setHidden, setTmdbMatch } from "@/lib/actions";
 
 export function ScreenItemView({ item }: { item: ScreenItem }) {
   const poster = item.seasonPosterPath ?? item.posterPath;
@@ -28,7 +28,11 @@ export function ScreenItemView({ item }: { item: ScreenItem }) {
   return (
     <div className="flex gap-8">
       {poster ? (
-        <img src={`${TMDB_IMAGE}${poster}`} alt="" className="w-48 self-start" />
+        <img
+          src={`${TMDB_IMAGE}${poster}`}
+          alt=""
+          className="w-48 self-start"
+        />
       ) : (
         <div className="flex h-72 w-48 items-center justify-center bg-gray-100 text-gray-400">
           No poster
@@ -64,6 +68,32 @@ export function ScreenItemView({ item }: { item: ScreenItem }) {
           <button className="underline">
             {item.hidden ? "Unhide" : "Hide"}
           </button>
+        </form>
+
+        <form
+          action={setTmdbMatch.bind(null, item.id)}
+          className="mt-4 flex gap-2"
+        >
+          <select
+            name="type"
+            defaultValue={item.category === "film" ? "movie" : "tv"}
+          >
+            <option value="movie">Film</option>
+            <option value="tv">TV</option>
+          </select>
+          <input
+            name="tmdbId"
+            placeholder="TMDB id"
+            defaultValue={item.tmdbId ?? ""}
+            className="w-24 border px-1"
+          />
+          <input
+            name="season"
+            placeholder="Season"
+            defaultValue={item.seasonNumber ?? ""}
+            className="w-16 border px-1"
+          />
+          <button className="underline">Fetch from TMDB</button>
         </form>
 
         <p className="mt-4 flex gap-4">
