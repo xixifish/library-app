@@ -51,18 +51,26 @@ async function ItemList({
         {items.map((item) => (
           <Link key={item.id} href={`/${category}/${item.id}`}>
             <li key={item.id}>
-              {item.image ? (
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  className="aspect-[2/3] w-full rounded object-cover"
-                />
-              ) : (
-                // Same shape as a cover, so every row lines up
-                <div className="flex aspect-[2/3] w-full items-center justify-center rounded bg-gray-200 text-sm text-gray-500 dark:bg-gray-800">
-                  No cover
-                </div>
-              )}
+              <div className="relative">
+                {item.image ? (
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    className="aspect-[2/3] w-full rounded object-cover"
+                  />
+                ) : (
+                  // Same shape as a cover, so every row lines up
+                  <div className="flex aspect-[2/3] w-full items-center justify-center rounded bg-gray-200 text-sm text-gray-500 dark:bg-gray-800">
+                    No cover
+                  </div>
+                )}
+                {/* Hidden items stay in the tool but won't go to the website */}
+                {item.hidden && (
+                  <span className="absolute left-2 top-2 rounded bg-black/70 px-2 py-0.5 text-xs font-medium text-white">
+                    Hidden
+                  </span>
+                )}
+              </div>
               <p className="mt-2 line-clamp-2 font-medium leading-snug">
                 {item.title}
               </p>

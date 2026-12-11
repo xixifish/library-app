@@ -8,6 +8,7 @@ export type ListItem = {
   year: string | null;
   markedAt: string;
   image: string | null;
+  hidden: boolean;
 };
 
 export type StatusHistory = {
@@ -75,6 +76,7 @@ const CATEGORIES = {
       subtitle: null,
       year: row.year ? String(row.year) : null,
       markedAt: String(row.marked_at),
+      hidden: Number(row.hidden) === 1,
       image: row.poster_path ? `${TMDB_IMAGE}${row.poster_path}` : null,
     }),
   },
@@ -89,6 +91,7 @@ const CATEGORIES = {
       subtitle: null,
       year: row.year ? String(row.year) : null,
       markedAt: String(row.marked_at),
+      hidden: Number(row.hidden) === 1,
       image: row.poster_path ? `${TMDB_IMAGE}${row.poster_path}` : null,
     }),
   },
@@ -105,6 +108,7 @@ const CATEGORIES = {
       subtitle: row.authors ? String(row.authors) : null,
       year: row.year ? String(row.year) : null,
       markedAt: String(row.marked_at),
+      hidden: Number(row.hidden) === 1,
       image: row.cover_url ? String(row.cover_url) : null,
     }),
   },
@@ -121,7 +125,7 @@ export async function getItems(
 
   const result = await db.execute({
     sql: `
-      SELECT i.id, i.title, s.at AS marked_at, ${c.columns}
+      SELECT i.id, i.title, i.hidden, s.at AS marked_at, ${c.columns}
       FROM items i
       ${c.join}
       JOIN status_history s ON s.id = (
@@ -130,7 +134,7 @@ export async function getItems(
         ORDER BY at DESC, id DESC
         LIMIT 1
       )
-      WHERE i.category = ? AND i.hidden = 0
+      WHERE i.category = ?
       ORDER BY s.at DESC, i.id
       LIMIT ? OFFSET ?
     `,

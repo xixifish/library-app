@@ -1,4 +1,5 @@
 import type { Book } from "@/lib/items";
+import { setHidden } from "@/lib/actions";
 
 export function BookView({ book }: { book: Book }) {
   const fields: [string, string | number | null][] = [
@@ -57,6 +58,12 @@ export function BookView({ book }: { book: Book }) {
             </li>
           ))}
         </ul>
+
+        <form action={setHidden.bind(null, book.id, !book.hidden)}>
+          <button className="underline">
+            {book.hidden ? "Unhide" : "Hide"}
+          </button>
+        </form>
 
         <p className="mt-4 flex gap-4">
           {book.doubanId && (
