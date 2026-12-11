@@ -31,6 +31,7 @@ export type Book = {
   coverSource: string | null;
   googleBooksId: string | null;
   people: { role: "author" | "translator" | "illustrator"; name: string }[];
+  statusHistory: { status: "want" | "in_progress" | "done"; at: string }[];
 };
 
 const PAGE_SIZE = 20;
@@ -143,6 +144,16 @@ export async function getBook(id: string): Promise<Book | null> {
     args: [id],
   });
 
+  const statusHistory = await db.execute({
+    sql: `
+      SELECT status, at
+      FROM status_history
+      WHERE item_id = ?
+      ORDER BY at DESC;
+    `,
+    args: [id],
+  });
+
   return {
     id: String(row.id),
     category: "book",
@@ -166,6 +177,10 @@ export async function getBook(id: string): Promise<Book | null> {
     people: bookPeople.rows.map((p) => ({
       role: p.role as Book["people"][number]["role"],
       name: String(p.name),
+    })),
+    statusHistory: statusHistory.rows.map((s) => ({
+      status: s.status as Book["statusHistory"][number]["status"],
+      at: String(s.at),
     })),
   };
 }

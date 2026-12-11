@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { getBook } from "@/lib/items";
 import { notFound } from "next/navigation";
 
+// Get one single book item with id
 async function Item({
   params,
 }: {
@@ -60,6 +61,15 @@ async function Item({
             </div>
           ))}
         </dl>
+
+        <h2 className="mt-4 font-semibold">History</h2>
+        <ul className="mt-2">
+          {item.statusHistory.map((s) => (
+            <li key={`${s.status}-${s.at}`}>
+              {s.status} <span className="text-gray-500">({s.at})</span>
+            </li>
+          ))}
+        </ul>
 
         <p className="mt-4 flex gap-4">
           {item.doubanId && (

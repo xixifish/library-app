@@ -9,6 +9,7 @@ const CATEGORY_NAMES: Record<Category, string> = {
   book: "Books",
 };
 
+// Get items for all three categories
 async function ItemList({
   params,
   searchParams,
