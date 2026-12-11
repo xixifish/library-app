@@ -10,6 +10,11 @@ export type ListItem = {
   image: string | null;
 };
 
+export type StatusHistory = {
+  status: "want" | "in_progress" | "done";
+  at: string;
+}[];
+
 export type Book = {
   id: string;
   category: "book";
@@ -31,11 +36,31 @@ export type Book = {
   coverSource: string | null;
   googleBooksId: string | null;
   people: { role: "author" | "translator" | "illustrator"; name: string }[];
-  statusHistory: { status: "want" | "in_progress" | "done"; at: string }[];
+  statusHistory: StatusHistory;
+};
+
+export type ScreenItem = {
+  id: string;
+  category: "film" | "tv";
+  title: string;
+  rating: number | null;
+  comment: string | null;
+  hidden: boolean;
+  doubanId: string | null;
+  createdAt: string;
+  updatedAt: string;
+  tmdbId: number | null;
+  seasonNumber: number | null;
+  releaseDate: string | null;
+  posterPath: string | null;
+  seasonAirDate: string | null;
+  seasonPosterPath: string | null;
+  fetchedAt: string | null;
+  statusHistory: StatusHistory;
 };
 
 const PAGE_SIZE = 20;
-const TMDB_IMAGE = "https://image.tmdb.org/t/p/w185";
+export const TMDB_IMAGE = "https://image.tmdb.org/t/p/w185";
 
 const CATEGORIES = {
   film: {
@@ -144,16 +169,6 @@ export async function getBook(id: string): Promise<Book | null> {
     args: [id],
   });
 
-  const statusHistory = await db.execute({
-    sql: `
-      SELECT status, at
-      FROM status_history
-      WHERE item_id = ?
-      ORDER BY at DESC;
-    `,
-    args: [id],
-  });
-
   return {
     id: String(row.id),
     category: "book",
@@ -178,13 +193,68 @@ export async function getBook(id: string): Promise<Book | null> {
       role: p.role as Book["people"][number]["role"],
       name: String(p.name),
     })),
-    statusHistory: statusHistory.rows.map((s) => ({
-      status: s.status as Book["statusHistory"][number]["status"],
-      at: String(s.at),
-    })),
+    statusHistory: await getStatusHistory(id),
+  };
+}
+
+export async function getScreenItem(
+  category: ScreenItem["category"],
+  id: string,
+): Promise<ScreenItem | null> {
+  const screenItems = await db.execute({
+    sql: `
+      SELECT i.id, i.category, i.title, i.rating, i.comment, i.hidden, i.douban_id,
+             i.created_at, i.updated_at, t.tmdb_id, t.season_number, t.release_date, 
+             t.poster_path, t.season_air_date, t.season_poster_path, t.fetched_at
+      FROM items i
+      LEFT JOIN tmdb_details t ON i.id=t.item_id
+      WHERE i.id = ? AND i.category = ?
+    `,
+    args: [id, category],
+  });
+
+  const row = screenItems.rows[0];
+  if (!row) return null;
+
+  return {
+    id: String(row.id),
+    category: row.category as ScreenItem["category"],
+    title: String(row.title),
+    rating: row.rating ? Number(row.rating) : null,
+    comment: row.comment ? String(row.comment) : null,
+    hidden: Number(row.hidden) === 1,
+    doubanId: row.douban_id ? String(row.douban_id) : null,
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at),
+    tmdbId: row.tmdb_id ? Number(row.tmdb_id) : null,
+    seasonNumber: row.season_number != null ? Number(row.season_number) : null,
+    releaseDate: row.release_date ? String(row.release_date) : null,
+    posterPath: row.poster_path ? String(row.poster_path) : null,
+    seasonAirDate: row.season_air_date ? String(row.season_air_date) : null,
+    seasonPosterPath: row.season_poster_path
+      ? String(row.season_poster_path)
+      : null,
+    fetchedAt: row.fetched_at ? String(row.fetched_at) : null,
+    statusHistory: await getStatusHistory(id),
   };
 }
 
 export function isCategory(value: string): value is Category {
   return Object.hasOwn(CATEGORIES, value);
+}
+
+async function getStatusHistory(id: string): Promise<StatusHistory> {
+  const statusHistory = await db.execute({
+    sql: `
+      SELECT status, at
+      FROM status_history
+      WHERE item_id = ?
+      ORDER BY at DESC;
+    `,
+    args: [id],
+  });
+  return statusHistory.rows.map((s) => ({
+    status: s.status as StatusHistory[number]["status"],
+    at: String(s.at),
+  }));
 }
