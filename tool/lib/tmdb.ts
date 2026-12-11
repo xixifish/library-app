@@ -1,5 +1,3 @@
-"use server";
-
 const TMDB_API = "https://api.themoviedb.org/3";
 
 export type TmdbMatch = {
