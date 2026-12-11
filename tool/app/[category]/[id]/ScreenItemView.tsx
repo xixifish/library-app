@@ -1,4 +1,5 @@
 import { TMDB_IMAGE, type ScreenItem } from "@/lib/items";
+import { setHidden } from "@/lib/actions";
 
 export function ScreenItemView({ item }: { item: ScreenItem }) {
   const poster = item.seasonPosterPath ?? item.posterPath;
@@ -58,6 +59,12 @@ export function ScreenItemView({ item }: { item: ScreenItem }) {
             </li>
           ))}
         </ul>
+
+        <form action={setHidden.bind(null, item.id, !item.hidden)}>
+          <button className="underline">
+            {item.hidden ? "Unhide" : "Hide"}
+          </button>
+        </form>
 
         <p className="mt-4 flex gap-4">
           {item.doubanId && (

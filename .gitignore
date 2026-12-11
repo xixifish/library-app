@@ -17,3 +17,4 @@ output/
 docs/output-examples.json
 
 db/*.db
+tool/public/covers/

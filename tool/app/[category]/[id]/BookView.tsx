@@ -1,5 +1,5 @@
 import type { Book } from "@/lib/items";
-import { setHidden } from "@/lib/actions";
+import { setHidden, setCover } from "@/lib/actions";
 
 export function BookView({ book }: { book: Book }) {
   const fields: [string, string | number | null][] = [
@@ -63,6 +63,15 @@ export function BookView({ book }: { book: Book }) {
           <button className="underline">
             {book.hidden ? "Unhide" : "Hide"}
           </button>
+        </form>
+
+        <form action={setCover.bind(null, book.id)}>
+          <input
+            type="file"
+            name="cover"
+            accept="image/jpeg,image/png,image/webp"
+          />
+          <button className="underline">Upload cover</button>
         </form>
 
         <p className="mt-4 flex gap-4">
